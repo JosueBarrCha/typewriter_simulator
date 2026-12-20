@@ -28,6 +28,16 @@ with sync_playwright() as p:
     page.wait_for_timeout(160)
     x2 = spot.evaluate("(e) => parseFloat(e.style.left)")
     assert x2 > x1 + 40, (x1, x2)
+    y_before = spot.evaluate("(e) => parseFloat(e.style.top)")
+    scroll_before = editor.evaluate("(e) => e.scrollTop")
+    editor.press("Enter")
+    page.wait_for_timeout(180)
+    x_return = spot.evaluate("(e) => parseFloat(e.style.left)")
+    y_after = spot.evaluate("(e) => parseFloat(e.style.top)")
+    scroll_after = editor.evaluate("(e) => e.scrollTop")
+    assert x_return < x1, (x_return, x1)
+    assert abs(y_before-y_after) < 12, (y_before,y_after)
+    assert scroll_after > scroll_before+10, (scroll_before,scroll_after)
     editor.press("Home")
     page.wait_for_timeout(160)
     assert spot.evaluate("(e) => parseFloat(e.style.left)") < x1
@@ -49,7 +59,10 @@ with sync_playwright() as p:
     height = editor.evaluate("(e) => e.clientHeight")
     print(f"Paper scroll={scroll}, caret={caret}, height={height}")
     assert scroll > 400
-    assert abs(caret - height * .75) < 50, "Caret did not stay near the typing line"
+    expected = page.evaluate("writingLineTop(document.querySelector('#editor').clientHeight, measureCaret().lineHeight)")
+    assert abs(caret - expected) < 12, f"Caret {caret} not aligned to {expected}"
+    lamp_y = spot.evaluate("(e) => parseFloat(e.style.top)")
+    assert abs(lamp_y - (height - 16)) < 12, f"Lamp {lamp_y} not on rail"
     page.locator("#docTitle").fill("Prueba")
     editor.fill("El papel se mueve mientras escribo.\nUna frase a la vez.")
     page.screenshot(path=str(Path(__file__).parent / "typed-test.png"))

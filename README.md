@@ -1,7 +1,7 @@
 # typewriter_simulator
 A typewriter simulator
 
-## Tinta — máquina de escribir virtual
+## Tinta — máquina de escribir virtual (v0.3)
 
 Una aplicación web de escritura enfocada, con una interfaz original inspirada en máquinas de escribir mecánicas. No requiere instalaciones, cuentas, servidores externos ni dependencias.
 
@@ -17,7 +17,7 @@ Entra en `http://localhost:8000`.
 
 ### Funciones
 
-- Editor de texto plano, con luz cálida que sigue la posición real del cursor, avance automático de la línea activa, selección, edición, pegado y deshacer nativos.
+- Editor de texto plano, con una lámpara de latón con luz cálida proyectada hacia arriba que sigue el cursor real, línea activa anclada sobre un riel y avance automático del papel, selección, edición, pegado y deshacer nativos.
 - Superficie de escritura amplia y menú compacto para documentos, preferencias, exportación e impresión.
 - Sonidos de teclas, espacio, borrado y retorno del carro sintetizados mediante Web Audio con alternativa de muestras PCM WAV generadas localmente; control de volumen y botón Probar sonido. El sonido solo se inicia tras una interacción. Si el navegador restringe el audio en una vista previa, abre el HTML en una pestaña normal y pulsa Activar sonido.
 - Varios documentos, título editable, contador de palabras y caracteres y guardado local automático.
@@ -40,6 +40,8 @@ En GitHub, ve a Settings → Pages, selecciona Deploy from a branch, rama `main`
 - `app.js`: documentos, preferencias, audio, avance y exportación.
 
 ### Prueba del navegador
+
+Cada salto de línea o salto automático al final del renglón devuelve la lámpara hacia el margen izquierdo y desplaza el papel una línea hacia arriba. Si desactivas «Avance del papel», puedes editar con desplazamiento libre.
 
 La prueba opcional `smoke_test.py` usa Playwright y Chromium para comprobar edición, persistencia, exportación, desplazamiento, documentos, ajustes y vista móvil. No es una dependencia de la aplicación.
 

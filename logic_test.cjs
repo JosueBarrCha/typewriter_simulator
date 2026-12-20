@@ -13,7 +13,7 @@ function element() {
     value: "", style: style(), dataset: {}, checked: false, textContent: "", scrollTop: 0, scrollLeft: 0,
     selectionStart: 0, selectionEnd: 0, selectionDirection: "none", clientHeight: 500, clientWidth: 800,
     offsetLeft: 240, offsetTop: 375,
-    classList: { toggle(c,on) { if(on) classes.add(c); else classes.delete(c); }, contains(c) { return classes.has(c); } },
+    classList: { add(c){classes.add(c);}, remove(c){classes.delete(c);}, toggle(c,on) { if(on) classes.add(c); else classes.delete(c); }, contains(c) { return classes.has(c); } },
     setAttribute() {}, addEventListener() {}, append() {}, replaceChildren() {},
     setSelectionRange(a,b) { this.selectionStart=a; this.selectionEnd=b; },
     getBoundingClientRect() { return { left: 0, top: 0 }; },
@@ -61,9 +61,28 @@ run(fs.readFileSync(path.join(__dirname,"app.js"),"utf8"));
   editor.scrollTop=125; editor.scrollLeft=3;
   run("positionSpotlight({left:240,top:425,lineHeight:20})");
   assert.equal(ids.get("spotlight").style.left,"237px");
-  assert.equal(ids.get("spotlight").style.top,"307px");
+  assert.equal(ids.get("spotlight").style.top,"327px");
   run("positionSpotlight({left:300,top:425,lineHeight:20})");
   assert.equal(ids.get("spotlight").style.left,"297px");
+  assert.equal(run("writingLineTop(500,32)"),445);
+  run("resizePaper()");
+  assert.ok(parseFloat(editor.style.paddingTop)+parseFloat(editor.style.paddingBottom)<editor.clientHeight);
+  editor.clientHeight=220;
+  run("resizePaper()");
+  assert.ok(parseFloat(editor.style.paddingTop)+parseFloat(editor.style.paddingBottom)<editor.clientHeight);
+  editor.clientHeight=500;
+  // Simulate an actual wrap: the next caret line rises to the same rail and
+  // its horizontal position returns to the left margin.
+  editor.scrollLeft=0;
+  run("marker.offsetTop=605; marker.offsetLeft=510; alignCaret()");
+  assert.equal(editor.scrollTop,160);
+  assert.equal(ids.get("spotlight").style.top,"484px");
+  assert.equal(ids.get("spotlight").style.left,"510px");
+  run("marker.offsetTop=637; marker.offsetLeft=240; returnCarriage(); alignCaret()");
+  assert.equal(editor.scrollTop,192,"A line break must advance the paper by one line");
+  assert.equal(ids.get("spotlight").style.top,"484px","The lamp stays on the fixed rail");
+  assert.equal(ids.get("spotlight").style.left,"240px","The lamp returns to the left margin");
+  assert.ok(ids.get("paper").classList.contains("returning"));
   assert.equal(run("wordCount('Hola mundo')"),2);
   assert.equal(run("characterCount('a🙂')"),2);
   assert.equal(await run("initAudio()"),true);
@@ -88,5 +107,5 @@ run(fs.readFileSync(path.join(__dirname,"app.js"),"utf8"));
   assert.equal(run("audioUnlocked"),true);
   run("state.settings.sound=false; playSound('key')");
   assert.equal(fallbackPlays,1, "Muted sound must not play");
-  console.log("PASS: app startup, spotlight tracking geometry, text counts, audio unlock, mechanical events, non-silent PCM WAV fallback, mute.");
+  console.log("PASS: app startup, spotlight tracking, fixed rail and line return, text counts, audio unlock, mechanical events, non-silent PCM WAV fallback, mute.");
 })().catch(e=>{console.error(e);process.exitCode=1;});

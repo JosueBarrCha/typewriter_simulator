@@ -27,12 +27,12 @@
     <main class="desk" aria-label="Escritorio de escritura">
       <section class="machine" aria-label="Máquina de escribir virtual">
         <div class="paper" id="paper">
-          <div id="spotlight" class="spotlight" aria-hidden="true"></div>
+          <div id="carriage" class="carriage" aria-hidden="true"></div>
+          <div id="spotlight" class="spotlight" aria-hidden="true"><div class="light-beam"></div><div class="light-halo"></div><div class="lamp-head"></div></div>
           <label class="sr-only" for="editor">Escribe tu texto</label>
           <textarea id="editor" autocomplete="off" autocapitalize="sentences" spellcheck="false" placeholder="Empieza a escribir…"></textarea>
           <div class="paper-fade" aria-hidden="true"></div>
         </div>
-        <div class="carriage" id="carriage" aria-hidden="true"><div class="roller"></div><div class="wheel wheel-left"></div><div class="wheel wheel-right"></div></div>
       </section>
     </main>
   </div>
@@ -67,7 +67,7 @@
       </div>
     </fieldset>
     <div class="setting"><label for="fontSize">Tamaño de letra <output id="sizeValue">19 px</output></label><input id="fontSize" type="range" min="15" max="26" step="1" value="19"></div>
-    <div class="setting toggle-setting"><div><label for="autoScroll">Avance del papel</label><p>Mantiene la línea activa a la altura de escritura.</p></div><input id="autoScroll" type="checkbox" class="toggle" checked></div>
+    <div class="setting toggle-setting"><div><label for="autoScroll">Avance del papel</label><p>Ancla la línea activa sobre el riel; el papel avanza hacia arriba.</p></div><input id="autoScroll" type="checkbox" class="toggle" checked></div>
     <div class="setting toggle-setting"><div><label for="soundToggle">Sonido mecánico</label><p>Teclas, espacios y retorno del carro. Pulsa «Probar sonido» para escucharlo.</p></div><input id="soundToggle" type="checkbox" class="toggle" checked></div>
     <div class="setting"><label for="volume">Volumen <output id="volumeValue">70%</output></label><input id="volume" type="range" min="0" max="100" step="1" value="70"><button type="button" id="testSoundButton" class="quiet test-sound">▶ Probar sonido</button></div>
   </dialog>

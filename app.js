@@ -40,7 +40,7 @@ function readState() {
 let state = readState();
 let pendingSave = null;
 let toastTimeout = null;
-let animation = null;
+let returnTimer = null;
 let lastCaretLine = 0;
 let audioContext = null;
 let noiseBuffer = null;
@@ -128,8 +128,7 @@ mirror.setAttribute("aria-hidden", "true");
 const beforeCaret = document.createTextNode("");
 const marker = document.createElement("span");
 marker.textContent = "\u200b";
-const afterCaret = document.createTextNode("");
-mirror.append(beforeCaret, marker, afterCaret);
+mirror.append(beforeCaret, marker);
 document.body.append(mirror);
 
 function measureCaret() {
@@ -141,7 +140,7 @@ function measureCaret() {
   mirror.style.width = editor.clientWidth + "px";
   const at = editor.selectionDirection === "backward" ? editor.selectionStart : editor.selectionEnd;
   beforeCaret.nodeValue = editor.value.slice(0, at);
-  afterCaret.nodeValue = editor.value.slice(at);
+  marker.textContent = editor.value.slice(at) || "\u200b";
   return { top: marker.offsetTop, left: marker.offsetLeft, lineHeight: parseFloat(computed.lineHeight) || 32, pad: parseFloat(computed.paddingTop) || 0 };
 }
 function getCaretLine() {
@@ -149,17 +148,32 @@ function getCaretLine() {
   // offsetTop records the top of the marker's glyph box, so floor removes the line's font inset.
   return Math.max(0, Math.floor((top - pad) / lineHeight));
 }
+// The rail lives 16px above the bottom edge of the paper. Keep the current
+// glyph's top a line-height and a small gap above its lamp, regardless of size.
+const RAIL_INSET = 16;
+const LAMP_GAP = 7;
+function writingLineTop(height, lineHeight) {
+  return Math.max(10, height - RAIL_INSET - lineHeight - LAMP_GAP);
+}
 function resizePaper() {
   const height = editor.clientHeight;
-  const pad = Math.max(22, Math.round(height * .73));
-  editor.style.paddingTop = pad + "px";
-  editor.style.paddingBottom = Math.max(22, Math.round(height * .26)) + "px";
+  const computed = getComputedStyle(editor);
+  const lineHeight = parseFloat(computed.lineHeight) || 32;
+  const fontSize = parseFloat(computed.fontSize) || 19;
+  const target = writingLineTop(height, lineHeight);
+  // Compensate for the glyph inset within a line box. Leave at least one
+  // content line inside the textarea instead of growing its border-box.
+  const glyphInset = Math.max(0, (lineHeight - fontSize) / 2);
+  const top = Math.max(0, Math.floor(target - glyphInset));
+  const bottom = Math.max(0, Math.min(height - top - 1, Math.ceil(height - target - lineHeight + glyphInset + 2)));
+  editor.style.paddingTop = top + "px";
+  editor.style.paddingBottom = bottom + "px";
 }
 function positionSpotlight(caret = measureCaret()) {
   const paperRect = $("paper").getBoundingClientRect();
   const editorRect = editor.getBoundingClientRect();
   const x = editorRect.left - paperRect.left + caret.left - editor.scrollLeft;
-  const y = editorRect.top - paperRect.top + caret.top - editor.scrollTop + caret.lineHeight * .35;
+  const y = editorRect.top - paperRect.top + caret.top - editor.scrollTop + caret.lineHeight + LAMP_GAP;
   $("spotlight").style.left = x + "px";
   $("spotlight").style.top = y + "px";
 }
@@ -173,17 +187,16 @@ function scheduleSpotlight() {
 function alignCaret() {
   const caret = measureCaret();
   if (state.settings.autoScroll) {
-    editor.scrollTop = Math.max(0, caret.top - editor.clientHeight * .75);
+    editor.scrollTop = Math.max(0, caret.top - writingLineTop(editor.clientHeight, caret.lineHeight));
   }
   positionSpotlight(caret);
 }
 function returnCarriage() {
   if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-  animation?.cancel();
-  animation = $("carriage").animate(
-    [{ transform: "translateX(0)" }, { transform: "translateX(-6px)", offset: .32 }, { transform: "translateX(0)" }],
-    { duration: 180, easing: "ease-out" }
-  );
+  const paper = $("paper");
+  clearTimeout(returnTimer);
+  paper.classList.add("returning");
+  returnTimer = setTimeout(() => paper.classList.remove("returning"), 160);
 }
 
 // Audio must be unlocked within a trusted user gesture. The click preview
@@ -364,6 +377,7 @@ function applySettings() {
   $("fontSize").value = p.fontSize;
   $("sizeValue").textContent = p.fontSize + " px";
   $("autoScroll").checked = p.autoScroll;
+  $("paper").classList.toggle("free-scroll", !p.autoScroll);
   $("soundToggle").checked = p.sound;
   $("volume").value = p.volume;
   $("volumeValue").textContent = p.volume + "%";
@@ -484,7 +498,11 @@ editor.addEventListener("keyup", event => {
     lastCaretLine = getCaretLine(); alignCaret();
   }
 });
-editor.addEventListener("click", () => { lastCaretLine = getCaretLine(); positionSpotlight(); });
+editor.addEventListener("click", () => {
+  lastCaretLine = getCaretLine();
+  if (editor.selectionStart === editor.selectionEnd) alignCaret();
+  else positionSpotlight();
+});
 title.addEventListener("input", updateActive);
 title.addEventListener("blur", () => { if (!title.value.trim()) { title.value = "Sin título"; updateActive(); } });
 title.addEventListener("keydown", event => { if (event.key === "Enter") { event.preventDefault(); editor.focus(); } });
