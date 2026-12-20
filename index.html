@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="es" data-desk="night" data-paper="cream">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+  <meta name="theme-color" content="#222c27">
+  <title>Tinta — Máquina de escribir</title>
+  <link rel="stylesheet" href="styles.css">
+  <script defer src="app.js"></script>
+</head>
+<body>
+  <div class="studio" id="studio">
+    <header class="topbar">
+      <a href="#" class="brand" aria-label="Tinta">Tinta<span class="brand-dot">.</span></a>
+      <div class="document-title">
+        <input id="docTitle" type="text" maxlength="120" aria-label="Título del documento" autocomplete="off" placeholder="Sin título">
+        <span id="saveStatus" class="save-status" role="status">Guardado en este dispositivo</span>
+      </div>
+      <nav class="top-actions" aria-label="Herramientas">
+        <button id="soundButton" type="button" class="quiet sound-button" aria-pressed="true" aria-label="Activar sonido" title="Activar sonido"><span id="soundIcon" aria-hidden="true">◖))</span><span id="soundLabel">Activar sonido</span></button>
+        <span class="stats"><strong id="words">0</strong> <span id="wordLabel">palabras</span></span>
+        <button id="menuButton" type="button" class="quiet menu-button" aria-label="Abrir menú" title="Menú" aria-haspopup="dialog">···</button>
+        <button id="exitFocusButton" type="button" class="quiet exit-focus" aria-label="Salir de concentración" title="Salir de concentración">⛶</button>
+      </nav>
+    </header>
+
+    <main class="desk" aria-label="Escritorio de escritura">
+      <section class="machine" aria-label="Máquina de escribir virtual">
+        <div class="paper" id="paper">
+          <div id="spotlight" class="spotlight" aria-hidden="true"></div>
+          <label class="sr-only" for="editor">Escribe tu texto</label>
+          <textarea id="editor" autocomplete="off" autocapitalize="sentences" spellcheck="false" placeholder="Empieza a escribir…"></textarea>
+          <div class="paper-fade" aria-hidden="true"></div>
+        </div>
+        <div class="carriage" id="carriage" aria-hidden="true"><div class="roller"></div><div class="wheel wheel-left"></div><div class="wheel wheel-right"></div></div>
+      </section>
+    </main>
+  </div>
+
+  <dialog id="menuDialog" class="panel menu-panel" aria-label="Menú de escritura">
+    <div class="menu-summary"><span><strong id="characters">0</strong> <span id="charLabel">caracteres</span></span><button class="close quiet" type="button" data-close aria-label="Cerrar menú">×</button></div>
+    <button id="documentsButton" type="button" class="menu-action">Documentos</button>
+    <button id="settingsButton" type="button" class="menu-action">Ajustes</button>
+    <button id="focusButton" type="button" class="menu-action" aria-pressed="false"><span id="focusLabel">Modo concentración</span></button>
+    <div class="menu-divider"></div>
+    <button id="exportButton" type="button" class="menu-action">Exportar texto (.txt)</button>
+    <button id="printButton" type="button" class="menu-action">Imprimir o guardar PDF</button>
+  </dialog>
+  <dialog id="documentsDialog" class="panel">
+    <div class="panel-head"><div><h2>Documentos</h2><p>Tus borradores de este dispositivo.</p></div><button class="close quiet" type="button" data-close aria-label="Cerrar">×</button></div>
+    <button id="newButton" class="primary wide" type="button"><span aria-hidden="true">+</span> Nuevo documento</button>
+    <div id="docList" class="doc-list"></div>
+    <p class="panel-note">Exporta una copia para conservar tus textos fuera del navegador.</p>
+  </dialog>
+  <dialog id="settingsDialog" class="panel">
+    <div class="panel-head"><div><h2>Ajustes</h2><p>Personaliza tu máquina.</p></div><button class="close quiet" type="button" data-close aria-label="Cerrar">×</button></div>
+    <div class="setting">
+      <label for="deskTheme">Iluminación</label>
+      <select id="deskTheme"><option value="night">Noche · luz cálida</option><option value="day">Día · luz natural</option></select>
+    </div>
+    <fieldset class="setting paper-setting">
+      <legend>Papel</legend>
+      <div class="paper-options">
+        <label><input type="radio" name="paperColor" value="cream"><span class="swatch cream"></span><span>Crema</span></label>
+        <label><input type="radio" name="paperColor" value="white"><span class="swatch white"></span><span>Blanco</span></label>
+        <label><input type="radio" name="paperColor" value="sepia"><span class="swatch sepia"></span><span>Sepia</span></label>
+      </div>
+    </fieldset>
+    <div class="setting"><label for="fontSize">Tamaño de letra <output id="sizeValue">19 px</output></label><input id="fontSize" type="range" min="15" max="26" step="1" value="19"></div>
+    <div class="setting toggle-setting"><div><label for="autoScroll">Avance del papel</label><p>Mantiene la línea activa a la altura de escritura.</p></div><input id="autoScroll" type="checkbox" class="toggle" checked></div>
+    <div class="setting toggle-setting"><div><label for="soundToggle">Sonido mecánico</label><p>Teclas, espacios y retorno del carro. Pulsa «Probar sonido» para escucharlo.</p></div><input id="soundToggle" type="checkbox" class="toggle" checked></div>
+    <div class="setting"><label for="volume">Volumen <output id="volumeValue">70%</output></label><input id="volume" type="range" min="0" max="100" step="1" value="70"><button type="button" id="testSoundButton" class="quiet test-sound">▶ Probar sonido</button></div>
+  </dialog>
+  <div id="toast" class="toast" role="status" hidden></div>
+  <article id="printArea"></article>
+</body>
+</html>
